@@ -1,1 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameZone | عالم الألعاب</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e1b;color:white;font-family:Arial,sans-serif}
+header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:#10182b;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900;color:#a78bfa}
+.logo span{color:white}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.hero{margin:22px auto;padding:35px 25px;max-width:1150px;border-radius:20px;background:linear-gradient(120deg,#4222a2,#075d79)}
+.hero h1{font-size:36px;margin:10px 0}
+.hero p{color:#e0dcff}
+.search{width:100%;max-width:500px;padding:14px;border-radius:10px;border:1px solid #465273;background:#17223b;color:white}
+.categories{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
+.cat,.btn{background:#263450;color:white;padding:11px 17px;border-radius:9px}
+.cat.active,.btn{background:#7749e8}
+main{max-width:1150px;margin:auto;padding:15px}
+h2{font-size:22px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:15px}
+.game{background:#151f34;border:1px solid #293957;border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s}
+.game:hover{transform:translateY(-4px);border-color:#9b78ff}
+.art{height:125px;display:grid;place-items:center;font-size:60px}
+.info{padding:13px}
+.info small{color:#a5b3cc}
+#player{display:none;margin:25px auto;background:#151f34;border:1px solid #394765;border-radius:15px;padding:20px;text-align:center}
+#area{margin:20px auto;max-width:550px;min-height:230px}
+#area button{margin:4px}
+.cell{width:65px;height:65px;background:#293957;color:white;border-radius:9px;font-size:25px}
+canvas{max-width:100%;background:#0b1426;border-radius:12px;touch-action:pan-y}
+footer{text-align:center;color:#8290a8;padding:35px}
+@media(max-width:600px){.hero h1{font-size:27px}.games{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎮 GAME<span>ZONE</span></div>
+<div>PLAY • FUN • WIN</div>
+</header>
+
+<section class="hero">
+<div>🔥 مرحباً بك في عالم الألعاب</div>
+<h1>العب واستمتع بلا حدود!</h1>
+<p>اكتشف ألعاباً ممتعة وتحديات جديدة كل يوم.</p>
+<input class="search" id="search" placeholder="🔎 ابحث عن لعبة...">
+</section>
+
+<main>
+<h2>🎯 أقسام الألعاب</h2>
+<div class="categories" id="cats">
+<button class="cat active" data-cat="all">الكل</button>
+<button class="cat" data-cat="action">أكشن</button>
+<button class="cat" data-cat="brain">ذكاء</button>
+<button class="cat" data-cat="sport">رياضة</button>
+<button class="cat" data-cat="classic">كلاسيكية</button>
+</div>
+<h2>🔥 مكتبة الألعاب</h2>
+<div class="games" id="games"></div>
+
+<section id="player">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 id="gameTitle">اللعبة</h2>
+<button class="cat" onclick="closeGame()">✕ خروج</button>
+</div>
+<div id="area"></div>
+</section>
+</main>
+<footer>© 2026 GameZone - جميع الحقوق محفوظة 🎮</footer>
+
+<script>
+const games=[
+['snake','🐍','Snake','classic'],
+['memory','🧠','لعبة الذاكرة','brain'],
+['2048','🔢','2048','brain'],
+['xo','❌','إكس أو','classic'],
+['reaction','⚡','اختبار السرعة','sport'],
+['mole','🐹','اضرب الخلد','action'],
+['breakout','🧱','كسر الطوب','action'],
+['typing','⌨️','تحدي الكتابة','brain'],
+['math','➕','تحدي الحساب','brain'],
+['colors','🎨','تحدي الألوان','classic'],
+['catch','⭐','اجمع النجوم','sport'],
+['simon','🎵','تحدي الذاكرة','classic']
+];
+let category='all';
+const list=document.getElementById('games');
+function render(){
+let q=document.getElementById('search').value.toLowerCase();
+list.innerHTML='';
+games.filter(g=>(category==='all'||g[3]===category)&&(g[2].toLowerCase().includes(q)||g[1].includes(q))).forEach(g=>{
+let d=document.createElement('div');d.className='game';
+d.innerHTML=`<div class="art" style="background:linear-gradient(135deg,#203b61,#38265c)">${g[1]}</div><div class="info"><b>${g[2]}</b><br><small>▶ العب الآن</small></div>`;
+d.onclick=()=>openGame(g[0],g[2]);list.appendChild(d);
+});
+}
+document.getElementById('search').oninput=render;
+document.querySelectorAll('.cat').forEach(b=>{if(b.dataset.cat)b.onclick=()=>{
+category=b.dataset.cat;
+document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));
+render();
+}});
+render();
+
+const area=document.getElementById('area');
+const panel=document.getElementById('player');
+let cleanup=()=>{};
+function closeGame(){cleanup();panel.style.display='none';}
+function openGame(id,name){
+cleanup();cleanup=()=>{};
+document.getElementById('gameTitle').textContent=name;
+panel.style.display='block';
+area.innerHTML='';
+panel.scrollIntoView({behavior:'smooth'});
+const say=t=>{let p=document.getElementById('status');if(p)p.textContent=t};
+const status=()=>'<p id="status">ابدأ اللعب!</p>';
+const btn=(t,fn)=>{let b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=fn;return b};
+if(id==='xo'){
+let a=Array(9).fill(''),turn='X',done=false;
+area.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,65px);gap:6px;justify-content:center" id="board"></div>'+status();
+let board=area.querySelector('#board');
+function draw(){board.innerHTML='';a.forEach((v,i)=>{let b=btn(v||' ',()=>{if(done||a[i])return;a[i]=turn;let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let w=wins.find(x=>x.every(j=>a[j]===turn));if(w){done=true;say('🏆 فاز '+turn)}else if(a.every(Boolean)){done=true;say('تعادل!')}else turn=turn==='X'?'O':'X';draw()});b.className='cell';board.appendChild(b)});}
+draw();area.appendChild(btn('إعادة اللعب',()=>{a.fill('');turn='X';done=false;say('دور X');draw()}));
+}
+if(id==='memory'){
+let vals=['🍎','🍋','🍇','🍒','🐱','⭐','🍎','🍋','🍇','🍒','🐱','⭐'].sort(()=>Math.random()-.5),open=[],found=[];
+area.innerHTML='<p>اعثر على الصور المتشابهة</p><div id="mem" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:330px;margin:auto"></div>'+status();
+let board=area.querySelector('#mem');
+function draw(){board.innerHTML='';vals.forEach((v,i)=>{let b=btn(found.includes(i)||open.includes(i)?v:'❔',()=>flip(i));b.style.width='100%';b.style.height='60px';board.appendChild(b)});}
+function flip(i){if(open.length===2||found.includes(i)||open.includes(i))return;open.push(i);draw();if(open.length===2){if(vals[open[0]]===vals[open[1]]){found.push(...open);open=[];say('الأزواج: '+found.length/2+'/6');if(found.length===12)say('🎉 فزت!')}else{let old=open.slice();let t=setTimeout(()=>{open=[];draw()},750);cleanup=()=>clearTimeout(t)}}}
+draw();
+}
+if(id==='2048'){
+let a=Array(16).fill(0);
+function add(){let e=a.map((v,i)=>v? -1:i).filter(i=>i>=0);if(e.length)a[e[Math.random()*e.length|0]]=2;}
+add();add();
+area.innerHTML='<div id="grid" style="display:grid;grid-template-columns:repeat(4,65px);gap:5px;justify-content:center"></div>'+status()+ '<p>استخدم الأسهم أو الأزرار</p>';
+let grid=area.querySelector('#grid');
+function draw(){grid.innerHTML='';a.forEach(v=>{let b=btn(v||' ',()=>{});b.style.width='65px';b.style.height='65px';b.style.background=v?'#6548a8':'#293957';b.style.fontSize='22px';grid.appendChild(b)});}
+function move(dir){let before=a.join();for(let k=0;k<4;k++){let ix=Array.from({length:4},(_,i)=>dir===0?k*4+i:dir===1?k*4+3-i:dir===2?i*4+k:(3-i)*4+k);let vals=ix.map(i=>a[i]).filter(Boolean),out=[];for(let j=0;j<vals.length;j++){if(vals[j]===vals[j+1]){out.push(vals[j]*2);j++}else out.push(vals[j])}ix.forEach((i,j)=>a[i]=out[j]||0)}if(before!==a.join())add();draw();say('اجمع الأرقام للوصول إلى 2048');}
+const key=e=>{let d={'ArrowLeft':0,'ArrowRight':1,'ArrowUp':2,'ArrowDown':3}[e.key];if(d!==undefined&&panel.style.display==='block'&&id==='2048'){e.preventDefault();move(d)}};
+window.addEventListener('keydown',key);cleanup=()=>window.removeEventListener('keydown',key);
+['◀','▶','▲','▼'].forEach((v,i)=>area.appendChild(btn(v,()=>move(i))));
+draw();
+}
+if(id==='snake'){
+area.innerHTML='<canvas id="c" width="400" height="400"></canvas><p>تحرك بالأسهم أو WASD</p>'+status();
+let c=area.querySelector('canvas'),x=c.getContext('2d'),s=[{x:8,y:8}],d={x:1,y:0},food={x:13,y:9},dead=false;
+function draw(){x.fillStyle='#101d30';x.fillRect(0,0,400,400);x.fillStyle='#a78bfa';s.forEach(p=>x.fillRect(p.x*20,p.y*20,18,18));x.fillStyle='#ff5577';x.fillRect(food.x*20,food.y*20,18,18);}
+function tick(){if(dead)return;let h={x:(s[0].x+d.x+20)%20,y:(s[0].y+d.y+20)%20};if(s.some(p=>p.x===h.x&&p.y===h.y)){dead=true;say('انتهت اللعبة! طول الثعبان: '+s.length);return}s.unshift(h);if(h.x===food.x&&h.y===food.y){food={x:Math.random()*20|0,y:Math.random()*20|0};say('النتيجة: '+s.length)}else s.pop();draw()}
+let t=setInterval(tick,130);
+const key=e=>{let m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];if(m&&m[0]!==-d.x&&m[1]!==-d.y){d={x:m[0],y:m[1]};e.preventDefault()}};
+window.addEventListener('keydown',key);cleanup=()=>{clearInterval(t);window.removeEventListener('keydown',key)};draw();
+}
+if(id==='reaction'){
+area.innerHTML='<div id="target" style="padding:55px;background:#263957;border-radius:15px;cursor:pointer">اضغط ابدأ</div>'+status();
+let target=area.querySelector('#target'),start=0,timer;
+area.appendChild(btn('ابدأ',()=>{target.textContent='انتظر اللون الأخضر...';target.style.background='#b45309';target.onclick=null;timer=setTimeout(()=>{start=Date.now();target.textContent='اضغط الآن!';target.style.background='#159b65';target.onclick=()=>{if(start){say('سرعتك: '+(Date.now()-start)+' مللي ثانية');start=0}}},1000+Math.random()*3000)}));
+cleanup=()=>clearTimeout(timer);
+}
+if(id==='mole'){
+let score=0,active=true;
+area.innerHTML='<div id="moles" style="display:grid;grid-template-columns:repeat(3,75px);gap:10px;justify-content:center"></div>'+status();
+let board=area.querySelector('#moles');
+for(let i=0;i<9;i++){let b=btn('🕳️',()=>{if(active&&i===current){score++;say('نقاطك: '+score)}});b.style.width='75px';b.style.height='75px';board.appendChild(b)}
+let current=-1;
+let t=setInterval(()=>{current=Math.random()*9|0;[...board.children].forEach((b,i)=>b.textContent=i===current?'🐹':'🕳️')},650);
+let end=setTimeout(()=>{active=false;clearInterval(t);say('انتهى الوقت! نتيجتك: '+score)},15000);
+cleanup=()=>{clearInterval(t);clearTimeout(end)};
+}
+if(id==='math'){
+let n=0,answer=0;
+area.innerHTML='<h2 id="question"></h2><input id="ans" type="number" style="padding:12px;width:160px;color:black"><br><br>'+status();
+function next(){let a=Math.random()*20|0,b=Math.random()*20|0;answer=a+b;area.querySelector('#question').textContent=a+' + '+b+' = ؟';area.querySelector('#ans').value=''}
+area.appendChild(btn('تحقق',()=>{if(+area.querySelector('#ans').value===answer){n++;say('ممتاز! نقاطك: '+n);next()}else say('حاول مرة أخرى!')}));next();
+}
+if(id==='typing'){
+let words=['game','computer','speed','player','adventure','winner','fantastic','challenge'];
+let current='',n=0;
+area.innerHTML='<h2 id="word"></h2><input id="wordinput" placeholder="اكتب الكلمة هنا" style="color:white"><br><br>'+status();
+function next(){current=words[Math.random()*words.length|0];area.querySelector('#word').textContent=current;area.querySelector('#wordinput').value='';}
+area.querySelector('#wordinput').oninput=e=>{if(e.target.value===current){n++;say('كلمات صحيحة: '+n);next()}};next();
+}
+if(id==='colors'){
+let colors=['أحمر','أزرق','أخضر','أصفر','بنفسجي'],n=0;
+area.innerHTML='<h2 id="colorword"></h2><div id="colorbuttons"></div>'+status();
+function next(){let c=colors[Math.random()*5|0],wrong=colors.filter(x=>x!==c).sort(()=>Math.random()-.5).slice(0,3);let opts=[c,...wrong].sort(()=>Math.random()-.5);area.querySelector('#colorword').textContent='اختر: '+c;area.querySelector('#colorbuttons').innerHTML='';opts.forEach(v=>area.querySelector('#colorbuttons').appendChild(btn(v,()=>{if(v===c){n++;say('إجابة صحيحة! '+n);next()}else say('حاول مجدداً!')})))}
+next();
+}
+if(id==='simon'){
+let seq=[],step=0,colors=['red','blue','green','orange'];
+area.innerHTML='<div id="simonboard" style="display:grid;grid-template-columns:repeat(2,90px);gap:8px;justify-content:center"></div>'+status();
+let board=area.querySelector('#simonboard'),buttons=[];
+colors.forEach((c,i)=>{let b=btn('●',()=>{if(seq[step]!==i){say('انتهت اللعبة! المستوى: '+seq.length);seq=[];step=0;return}step++;if(step===seq.length){step=0;seq.push(Math.random()*4|0);play()}});b.style.cssText+=`;width:90px;height:90px;background:${c};font-size:30px`;buttons.push(b);board.appendChild(b)});
+function play(){let i=0;let t=setInterval(()=>{buttons.forEach(b=>b.style.opacity='1');buttons[seq[i]].style.opacity='.35';setTimeout(()=>buttons[seq[i]].style.opacity='1',230);i++;if(i>=seq.length)clearInterval(t)},450)}
+area.appendChild(btn('ابدأ',()=>{seq=[Math.random()*4|0];step=0;play();say('كرر الترتيب')})); 
+}
+if(id==='breakout'){
+area.innerHTML='<canvas id="c" width="500" height="350"></canvas><p>حرّك المضرب بالماوس أو اللمس</p>'+status();
+let c=area.querySelector('canvas'),x=c.getContext('2d'),ball={x:250,y:280,dx:3,dy:-3},p=210,bricks=Array.from({length:30},(_,i)=>({x:8+i%6*81,y:25+Math.floor(i/6)*30,alive:true})),score=0,run=true;
+function move(e){let r=c.getBoundingClientRect();p=Math.max(0,Math.min(420,(e.clientX-r.left)*500/r.width-40))}
+c.addEventListener('pointermove',move);
+function tick(){if(!run)return;x.fillStyle='#101d30';x.fillRect(0,0,500,350);bricks.forEach(b=>{if(b.alive){x.fillStyle='#9a70ef';x.fillRect(b.x,b.y,72,20)}});x.fillStyle='#fff';x.fillRect(p,325,80,10);x.beginPath();x.arc(ball.x,ball.y,8,0,7);x.fill();ball.x+=ball.dx;ball.y+=ball.dy;if(ball.x<8||ball.x>492)ball.dx*=-1;if(ball.y<8)ball.dy*=-1;if(ball.y>315&&ball.x>p&&ball.x<p+80)ball.dy=-Math.abs(ball.dy);bricks.forEach(b=>{if(b.alive&&ball.x>b.x&&ball.x<b.x+72&&ball.y>b.y&&ball.y<b.y+20){b.alive=false;ball.dy*=-1;score++;say('النقاط: '+score)}});if(ball.y>350){run=false;say('انتهت اللعبة! نقاطك: '+score)}if(score===30){run=false;say('🎉 فزت!')}if(run)raf=requestAnimationFrame(tick)}
+let raf=requestAnimationFrame(tick);cleanup=()=>{run=false;cancelAnimationFrame(raf);c.removeEventListener('pointermove',move)};
+}
+}
+</script>
+</body>
+  </html>
 
